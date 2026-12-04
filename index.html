@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10233f">
-<title>Servo Motion Calculator | 서보 속도·가감속 계산기</title>
+<title>Servo Motion Calculator | 서보 속도·가감속 및 단위 변환기</title>
 <style>
 :root{
  --navy:#10233f;--blue:#2468a6;--teal:#138486;--bg:#f1f4f8;--card:#fff;
@@ -14,214 +14,473 @@
 *{box-sizing:border-box}
 html{font-size:16px}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif;font-size:16px}
-header{background:linear-gradient(120deg,#10233f,#24527d);color:#fff;padding:32px 3.2vw 29px}
+header{background:linear-gradient(120deg,#10233f,#24527d);color:#fff;padding:30px 3.2vw 27px}
 .header-inner{max-width:1600px;margin:auto}
 .eyebrow{font-size:13px;letter-spacing:.13em;color:#bdd4eb;font-weight:700}
-h1{font-size:clamp(27px,2.4vw,38px);margin:9px 0 8px}
-header p{margin:0;color:#d5e3f2;font-size:16px;line-height:1.6}
-main{max-width:1600px;margin:28px auto;padding:0 3.2vw 48px}
+h1{font-size:clamp(26px,2.3vw,36px);margin:8px 0 7px}
+header p{margin:0;color:#d5e3f2;font-size:15px;line-height:1.6}
+main{max-width:1600px;margin:26px auto;padding:0 3.2vw 48px}
 .layout{display:grid;grid-template-columns:minmax(440px,.95fr) minmax(520px,1.05fr);gap:22px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:25px;box-shadow:var(--shadow);min-width:0}
-.card h2{font-size:21px;margin:0 0 7px;color:var(--navy)}
-.sub{font-size:14px;color:var(--muted);margin:0 0 21px;line-height:1.6}
-.field{margin:16px 0}
-label{display:block;font-size:14px;font-weight:700;color:#42536a;margin:0 0 8px}
-input,select{width:100%;height:49px;border:1px solid #c6d2df;border-radius:9px;padding:0 13px;font-size:16px;color:var(--text);background:#fff;outline:none}
+.col-stack{display:flex;flex-direction:column;gap:22px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:20px;margin:0 0 6px;color:var(--navy)}
+.sub{font-size:14px;color:var(--muted);margin:0 0 18px;line-height:1.58}
+.field{margin:14px 0}
+label{display:block;font-size:13.5px;font-weight:700;color:#42536a;margin:0 0 7px}
+input,select{width:100%;height:47px;border:1px solid #c6d2df;border-radius:9px;padding:0 12px;font-size:15.5px;color:var(--text);background:#fff;outline:none}
 input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,104,166,.12)}
-.unit-row{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:9px}
-.unit-box{height:49px;border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;background:#f7f9fc;color:#34465c}
-.help{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.55}
-.section-label{font-size:13px;font-weight:800;color:var(--blue);letter-spacing:.05em;border-bottom:1px solid var(--line);padding-bottom:9px;margin:22px 0 14px}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-button{border:0;border-radius:10px;background:var(--blue);color:white;font-size:16px;font-weight:700;padding:15px 18px;cursor:pointer;width:100%;margin-top:7px}
+.unit-row{display:grid;grid-template-columns:minmax(0,1fr) 126px;gap:9px}
+.unit-row-3{display:grid;grid-template-columns:minmax(0,1.25fr) 108px 108px;gap:8px}
+.unit-box{height:47px;border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:700;background:#f7f9fc;color:#34465c}
+.help{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.section-label{font-size:13px;font-weight:800;color:var(--blue);letter-spacing:.04em;border-bottom:1px solid var(--line);padding-bottom:8px;margin:20px 0 12px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button{border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:15.5px;font-weight:700;padding:14px 18px;cursor:pointer;width:100%;margin-top:6px}
 button:hover{filter:brightness(1.07)}
 .results{position:sticky;top:18px}
-.result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:17px}
+.result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:16px}
 .live{font-size:12px;color:var(--green);font-weight:800;background:#e8f6ef;padding:7px 10px;border-radius:30px;white-space:nowrap}
 .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.metric{background:#f6f9fc;border:1px solid #e3eaf2;border-radius:12px;padding:16px;min-width:0}
-.metric .k{font-size:13px;color:var(--muted);margin-bottom:8px}
-.metric .v{font-size:clamp(20px,2vw,27px);font-weight:800;color:var(--navy);overflow-wrap:anywhere}
-.metric .u{font-size:13px;color:var(--muted);margin-top:6px}
-.table-wrap{overflow-x:auto;margin-top:19px}
-table{width:100%;border-collapse:collapse;font-size:14px;min-width:490px}
+.metric{background:#f6f9fc;border:1px solid #e3eaf2;border-radius:12px;padding:15px;min-width:0}
+.metric .k{font-size:13px;color:var(--muted);margin-bottom:7px}
+.metric .v{font-size:clamp(20px,2vw,26px);font-weight:800;color:var(--navy);overflow-wrap:anywhere}
+.metric .u{font-size:13px;color:var(--muted);margin-top:5px}
+.table-wrap{overflow-x:auto;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:480px}
 th{background:#edf3f9;color:#43546a;text-align:left;font-weight:800}
-th,td{padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td strong{color:var(--navy)}
-.formula{margin-top:18px;padding:15px;background:var(--soft);border-radius:10px;font-size:13px;line-height:1.9;color:#274765}
+.formula{margin-top:16px;padding:14px;background:var(--soft);border-radius:10px;font-size:13px;line-height:1.85;color:#274765}
 .formula code{font-family:Consolas,monospace;font-size:13px}
-.note{font-size:12px;line-height:1.75;color:#536277;background:#fff8ed;border-left:3px solid var(--orange);padding:13px 14px;border-radius:7px;margin-top:16px}
-.error{color:#b42318;font-size:13px;margin-top:10px;min-height:18px}
+.note{font-size:12px;line-height:1.72;color:#536277;background:#fff8ed;border-left:3px solid var(--orange);padding:12px 14px;border-radius:7px;margin-top:15px}
+.error{color:#b42318;font-size:13px;margin-top:9px;min-height:18px}
+.conv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.conv-box{background:#f6f9fc;border:1px solid #e3eaf2;border-radius:10px;padding:12px;min-width:0}
+.conv-box .ck{font-size:12px;color:var(--muted);margin-bottom:4px}
+.conv-box .cv{font-size:17px;font-weight:800;color:var(--navy);overflow-wrap:anywhere}
+.vel-out{margin-top:12px;background:#f0f7ff;border:1px solid #c9def5;border-radius:11px;padding:14px}
+.vel-out .vk{font-size:12.5px;color:#395879;font-weight:700}
+.vel-out .vv{font-size:22px;font-weight:800;color:var(--navy);margin-top:4px;overflow-wrap:anywhere}
+.vel-out .vs{font-size:12px;color:var(--muted);margin-top:4px}
 .footer{text-align:center;color:#8793a3;font-size:12px;margin-top:25px}
 @media(max-width:1050px){.layout{grid-template-columns:1fr}.results{position:static}}
-@media(max-width:600px){header{padding:25px 18px}main{padding:0 12px 32px}.card{padding:18px}.two-col{grid-template-columns:1fr}.unit-row{grid-template-columns:minmax(0,1fr) 105px}.metric .v{font-size:21px}}
+@media(max-width:600px){
+ header{padding:24px 16px}main{padding:0 12px 32px}.card{padding:17px}
+ .two-col,.conv-grid{grid-template-columns:1fr}
+ .unit-row{grid-template-columns:minmax(0,1fr) 104px}
+ .unit-row-3{grid-template-columns:minmax(0,1fr) 92px 92px}
+ .metric .v{font-size:21px}
+}
 </style>
 </head>
 <body>
 <header><div class="header-inner">
  <div class="eyebrow">SERVO ENGINEERING TOOL</div>
- <h1>서보 속도 · 가감속 제한값 계산기</h1>
- <p>위치지령 단위와 속도지령 단위를 각각 설정하고, 모터 RPM 및 1회전당 이동량을 기준으로 속도·가속도·감속도를 자동 계산합니다.</p>
+ <h1>서보 속도 · 가감속 및 단위 변환기</h1>
+ <p>모터 RPM·1회전당 이동량 기반 속도·가감속 제한값 계산과 서보 엔지니어링용 위치·속도·시간 단위 변환을 함께 제공합니다.</p>
 </div></header>
+
 <main>
 <div class="layout">
-<section class="card">
- <h2>① 단위 및 모터 사양 설정</h2>
- <p class="sub">위치지령 단위와 속도지령 단위는 서로 독립적으로 선택할 수 있습니다.</p>
+ <!-- 좌측: 기존 계산기 입력 -->
+ <div class="col-stack">
+  <section class="card">
+   <h2>① 서보 속도 · 가감속 제한값 설정</h2>
+   <p class="sub">위치지령 단위와 속도지령 단위는 서로 독립적으로 선택할 수 있습니다.</p>
 
- <div class="section-label">위치지령 단위 및 이동량</div>
- <div class="field">
-  <label for="positionUnit">Position Command Unit (위치지령 단위)</label>
-  <select id="positionUnit">
-   <option value="um">µm (마이크로미터)</option>
-   <option value="mm" selected>mm (밀리미터)</option>
-   <option value="nm">nm (나노미터)</option>
-   <option value="m">m (미터)</option>
-   <option value="degree">degree (각도)</option>
-  </select>
- </div>
- <div class="field">
-  <label for="travel">서보 모터 1회전당 이동량</label>
-  <div class="unit-row"><input id="travel" type="number" min="0" step="any" value="10"><div class="unit-box" id="travelUnit">mm/rev</div></div>
-  <div class="help">볼스크류 리드, 감속비, 풀리 직경 등 기구부를 반영한 모터 1회전당 실제 이동량을 입력합니다.</div>
+   <div class="section-label">위치지령 단위 및 이동량</div>
+   <div class="field">
+    <label for="positionUnit">Position Command Unit (위치지령 단위)</label>
+    <select id="positionUnit">
+     <option value="nm">nm (나노미터)</option>
+     <option value="um">µm (마이크로미터)</option>
+     <option value="mm" selected>mm (밀리미터)</option>
+     <option value="m">m (미터)</option>
+     <option value="degree">degree (각도 - 별도 차원)</option>
+    </select>
+   </div>
+   <div class="field">
+    <label for="travel">서보 모터 1회전당 이동량</label>
+    <div class="unit-row">
+     <input id="travel" type="number" min="0" step="any" value="10">
+     <div class="unit-box" id="travelUnit">mm/rev</div>
+    </div>
+    <div class="help">볼스크류 리드, 감속비, 풀리 직경 등 기구부를 반영한 모터 1회전당 실제 이동량을 입력합니다.</div>
+   </div>
+
+   <div class="section-label">모터 속도 사양</div>
+   <div class="two-col">
+    <div class="field">
+     <label for="ratedRpm">정격 속도</label>
+     <div class="unit-row"><input id="ratedRpm" type="number" min="0" step="any" value="3000"><div class="unit-box">RPM</div></div>
+    </div>
+    <div class="field">
+     <label for="maxRpm">최고 속도</label>
+     <div class="unit-row"><input id="maxRpm" type="number" min="0" step="any" value="6000"><div class="unit-box">RPM</div></div>
+    </div>
+   </div>
+
+   <div class="section-label">속도지령 단위 (위치지령 단위와 별도 선택)</div>
+   <div class="field">
+    <label for="velocityUnit">Velocity Command Unit (속도지령 단위)</label>
+    <select id="velocityUnit">
+     <option value="min">U/min</option>
+     <option value="s" selected>U/s</option>
+     <option value="ms">U/ms</option>
+     <option value="us">U/µs</option>
+     <option value="ns">U/ns</option>
+    </select>
+    <div class="help">U는 선택한 위치지령 단위입니다. 예: 위치지령 µm + 속도지령 U/min = µm/min</div>
+   </div>
+
+   <div class="section-label">가속 · 감속 시간 (ns / µs / ms / s / min)</div>
+   <p class="sub">가속 시간과 감속 시간의 단위를 각각 선택해 입력하세요.</p>
+   <div class="two-col">
+    <div class="field">
+     <label for="accTime">가속 시간</label>
+     <div class="unit-row">
+      <input id="accTime" type="number" min="0" step="any" value="500">
+      <select id="accTimeUnit" aria-label="가속 시간 단위">
+       <option value="ns">ns</option>
+       <option value="us">µs</option>
+       <option value="ms" selected>ms</option>
+       <option value="s">s</option>
+       <option value="min">min</option>
+      </select>
+     </div>
+    </div>
+    <div class="field">
+     <label for="decTime">감속 시간</label>
+     <div class="unit-row">
+      <input id="decTime" type="number" min="0" step="any" value="500">
+      <select id="decTimeUnit" aria-label="감속 시간 단위">
+       <option value="ns">ns</option>
+       <option value="us">µs</option>
+       <option value="ms" selected>ms</option>
+       <option value="s">s</option>
+       <option value="min">min</option>
+      </select>
+     </div>
+    </div>
+   </div>
+   <button id="calcBtn" type="button">계산 결과 갱신</button>
+   <div id="error" class="error" role="alert"></div>
+  </section>
  </div>
 
- <div class="section-label">모터 속도 사양</div>
- <div class="two-col">
-  <div class="field"><label for="ratedRpm">정격 속도</label><div class="unit-row"><input id="ratedRpm" type="number" min="0" step="any" value="3000"><div class="unit-box">RPM</div></div></div>
-  <div class="field"><label for="maxRpm">최고 속도</label><div class="unit-row"><input id="maxRpm" type="number" min="0" step="any" value="6000"><div class="unit-box">RPM</div></div></div>
- </div>
+ <!-- 우측: 계산 결과 + 단위 변환기 모음 -->
+ <div class="col-stack">
+  <section class="card results" aria-live="polite">
+   <div class="result-head">
+    <div>
+     <h2>② 속도 · 가감속 자동 계산 결과</h2>
+     <p class="sub" style="margin:5px 0 0">설정값 변경 시 실시간으로 자동 갱신됩니다.</p>
+    </div>
+    <span class="live">LIVE CALC</span>
+   </div>
+   <div class="metric-grid">
+    <div class="metric"><div class="k">정격 속도 제한값</div><div class="v" id="ratedSpeed">—</div><div class="u" id="speedUnitA">—</div></div>
+    <div class="metric"><div class="k">최고 속도 제한값</div><div class="v" id="maxSpeed">—</div><div class="u" id="speedUnitB">—</div></div>
+    <div class="metric"><div class="k">정격 기준 가속도</div><div class="v" id="ratedAcc">—</div><div class="u" id="accUnitA">—</div></div>
+    <div class="metric"><div class="k">최고 속도 기준 가속도</div><div class="v" id="maxAcc">—</div><div class="u" id="accUnitB">—</div></div>
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead><tr><th>속도 기준</th><th>RPM</th><th>속도 제한값</th><th>가속도</th><th>감속도</th></tr></thead>
+     <tbody>
+      <tr><td><strong>정격</strong></td><td id="rRpm">—</td><td id="rVel">—</td><td id="rAcc">—</td><td id="rDec">—</td></tr>
+      <tr><td><strong>최고</strong></td><td id="mRpm">—</td><td id="mVel">—</td><td id="mAcc">—</td><td id="mDec">—</td></tr>
+     </tbody>
+    </table>
+   </div>
+   <div class="formula">
+    <strong>계산 공식</strong><br>
+    속도(위치 단위/s) = <code>1회전당 이동량 × RPM ÷ 60</code><br>
+    속도지령값 = <code>속도(위치 단위/s) ÷ 속도 시간단위 환산계수(s 기준)</code><br>
+    가속도 = <code>속도(위치 단위/s) ÷ 가속 시간(s)</code> · 감속도 = <code>속도(위치 단위/s) ÷ 감속 시간(s)</code><br>
+    <span id="unitSummary">위치지령 단위: mm · 속도지령 단위: mm/s · 가속도/감속도 단위: mm/s²</span>
+   </div>
+   <div class="note">
+    <strong>계산 전제 및 주의사항</strong><br>
+    - 가속도·감속도는 정지 상태에서 목표 속도까지 일정한 가속도로 변화한다고 가정한 평균값입니다.<br>
+    - <code>degree</code>(각도)는 길이 차원(<code>nm</code>·<code>µm</code>·<code>mm</code>·<code>m</code>)과 다르므로 위치/속도/시간 변환기와 별도로 다룹니다.<br>
+    - 부하 관성, 토크, 저크, 기구 강성 및 모션 모듈/서보 앰프 허용 상한은 별도로 확인하세요.
+   </div>
+  </section>
 
- <div class="section-label">속도지령 단위 (위치지령 단위와 별도 선택)</div>
- <div class="field">
-  <label for="velocityUnit">Velocity Command Unit (속도지령 단위)</label>
-  <select id="velocityUnit">
-   <option value="min">U/min</option>
-   <option value="s" selected>U/s</option>
-   <option value="ms">U/ms</option>
-   <option value="us">U/us</option>
-   <option value="ns">U/ns</option>
-  </select>
-  <div class="help">U는 위에서 선택한 위치지령 단위입니다. 예: 위치지령 µm + 속도지령 U/min = µm/min</div>
- </div>
+  <!-- ③ 서보 엔지니어링 단위 변환기 -->
+  <section class="card" id="unitConverterCard">
+   <h2>③ 서보 엔지니어링 단위 변환기</h2>
+   <p class="sub">위치(길이), 속도(위치·시간 독립 선택), 시간 단위를 즉시 환산합니다. (예: 1,000 ms = 1 s, 1,000 µm = 1 mm, 1,000 mm/s = 1 m/s, 1 mm/ms = 1,000 mm/s)</p>
 
- <div class="section-label">가속 · 감속 시간</div>
- <p class="sub">가속도와 감속도 계산을 위한 시간을 입력합니다. 단위는 ms입니다.</p>
- <div class="two-col">
-  <div class="field"><label for="accTime">가속 시간</label><div class="unit-row"><input id="accTime" type="number" min="0" step="any" value="500"><div class="unit-box">ms</div></div></div>
-  <div class="field"><label for="decTime">감속 시간</label><div class="unit-row"><input id="decTime" type="number" min="0" step="any" value="500"><div class="unit-box">ms</div></div></div>
- </div>
- <button id="calcBtn" type="button">계산 결과 갱신</button>
- <div id="error" class="error" role="alert"></div>
-</section>
+   <div class="section-label">1) 위치 단위 변환기 (nm / µm / mm / m · 각도 degree 별도)</div>
+   <div class="field">
+    <label for="posConvVal">위치 값 및 기준 단위</label>
+    <div class="unit-row">
+     <input id="posConvVal" type="number" step="any" value="1000">
+     <select id="posConvUnit" aria-label="위치 변환 기준 단위">
+      <option value="nm">nm</option>
+      <option value="um" selected>µm</option>
+      <option value="mm">mm</option>
+      <option value="m">m</option>
+     </select>
+    </div>
+    <div class="help">길이 차원 전용입니다. 각도(<code>degree</code>)는 선형 길이 환산 대상이 아닙니다.</div>
+   </div>
+   <div class="conv-grid">
+    <div class="conv-box"><div class="ck">나노미터 (nm)</div><div class="cv" id="outNm">—</div></div>
+    <div class="conv-box"><div class="ck">마이크로미터 (µm)</div><div class="cv" id="outUm">—</div></div>
+    <div class="conv-box"><div class="ck">밀리미터 (mm)</div><div class="cv" id="outMm">—</div></div>
+    <div class="conv-box"><div class="ck">미터 (m)</div><div class="cv" id="outM">—</div></div>
+   </div>
 
-<section class="card results" aria-live="polite">
- <div class="result-head"><div><h2>② 자동 계산 결과</h2><p class="sub" style="margin:5px 0 0">설정값 변경 시 실시간으로 자동 갱신됩니다.</p></div><span class="live">LIVE CALC</span></div>
- <div class="metric-grid">
-  <div class="metric"><div class="k">정격 속도 제한값</div><div class="v" id="ratedSpeed">—</div><div class="u" id="speedUnitA">—</div></div>
-  <div class="metric"><div class="k">최고 속도 제한값</div><div class="v" id="maxSpeed">—</div><div class="u" id="speedUnitB">—</div></div>
-  <div class="metric"><div class="k">정격 기준 가속도</div><div class="v" id="ratedAcc">—</div><div class="u" id="accUnitA">—</div></div>
-  <div class="metric"><div class="k">최고 속도 기준 가속도</div><div class="v" id="maxAcc">—</div><div class="u" id="accUnitB">—</div></div>
+   <div class="section-label">2) 속도 단위 변환기 (위치 단위 + 시간 단위 독립 선택)</div>
+   <div class="field">
+    <label for="velConvVal">입력 속도 (값 / 위치 단위 / 시간 단위)</label>
+    <div class="unit-row-3">
+     <input id="velConvVal" type="number" step="any" value="1">
+     <select id="velFromPos" aria-label="입력 속도 위치 단위">
+      <option value="nm">nm</option>
+      <option value="um">µm</option>
+      <option value="mm" selected>mm</option>
+      <option value="m">m</option>
+     </select>
+     <select id="velFromTime" aria-label="입력 속도 시간 단위">
+      <option value="ns">ns</option>
+      <option value="us">µs</option>
+      <option value="ms" selected>ms</option>
+      <option value="s">s</option>
+      <option value="min">min</option>
+     </select>
+    </div>
+   </div>
+   <div class="field">
+    <label for="velToPos">변환 목표 속도 (위치 단위 / 시간 단위)</label>
+    <div class="two-col">
+     <select id="velToPos" aria-label="목표 속도 위치 단위">
+      <option value="nm">nm</option>
+      <option value="um">µm</option>
+      <option value="mm" selected>mm</option>
+      <option value="m">m</option>
+     </select>
+     <select id="velToTime" aria-label="목표 속도 시간 단위">
+      <option value="ns">ns</option>
+      <option value="us">µs</option>
+      <option value="ms">ms</option>
+      <option value="s" selected>s</option>
+      <option value="min">min</option>
+     </select>
+    </div>
+   </div>
+   <div class="vel-out">
+    <div class="vk" id="velConvTitle">1 mm/ms → mm/s 변환 결과</div>
+    <div class="vv" id="velConvResult">—</div>
+    <div class="vs" id="velConvSub">기준 m/s 환산: —</div>
+   </div>
+
+   <div class="section-label">3) 시간 단위 변환기 (ns / µs / ms / s / min)</div>
+   <div class="field">
+    <label for="timeConvVal">시간 값 및 기준 단위</label>
+    <div class="unit-row">
+     <input id="timeConvVal" type="number" step="any" value="1000">
+     <select id="timeConvUnit" aria-label="시간 변환 기준 단위">
+      <option value="ns">ns</option>
+      <option value="us">µs</option>
+      <option value="ms" selected>ms</option>
+      <option value="s">s</option>
+      <option value="min">min</option>
+     </select>
+    </div>
+   </div>
+   <div class="conv-grid">
+    <div class="conv-box"><div class="ck">나노초 (ns)</div><div class="cv" id="outNs">—</div></div>
+    <div class="conv-box"><div class="ck">마이크로초 (µs)</div><div class="cv" id="outUs">—</div></div>
+    <div class="conv-box"><div class="ck">밀리초 (ms)</div><div class="cv" id="outMs">—</div></div>
+    <div class="conv-box"><div class="ck">초 (s) · 분 (min)</div><div class="cv" id="outSMin">—</div></div>
+   </div>
+  </section>
  </div>
- <div class="table-wrap">
-  <table><thead><tr><th>속도 기준</th><th>RPM</th><th>속도 제한값</th><th>가속도</th><th>감속도</th></tr></thead>
-   <tbody>
-    <tr><td><strong>정격</strong></td><td id="rRpm">—</td><td id="rVel">—</td><td id="rAcc">—</td><td id="rDec">—</td></tr>
-    <tr><td><strong>최고</strong></td><td id="mRpm">—</td><td id="mVel">—</td><td id="mAcc">—</td><td id="mDec">—</td></tr>
-   </tbody>
-  </table>
- </div>
- <div class="formula">
-  <strong>계산 공식</strong><br>
-  속도(위치 단위/s) = <code>1회전당 이동량 × RPM ÷ 60</code><br>
-  속도지령값 = <code>속도(위치 단위/s) ÷ 속도 단위 환산계수</code><br>
-  가속도 = <code>속도(위치 단위/s) ÷ 가속 시간(s)</code><br>
-  감속도 = <code>속도(위치 단위/s) ÷ 감속 시간(s)</code><br>
-  <span id="unitSummary">속도 단위: mm/s · 가속도/감속도 단위: mm/s²</span>
- </div>
- <div class="note"><strong>계산 전제 및 주의사항</strong><br>
-  • 가속도·감속도는 정지 상태에서 목표 속도까지 일정한 가속도로 변화한다고 가정한 평균값입니다.<br>
-  • 계산 결과는 서보 앰프나 모션 모듈의 허용 상한 또는 안전 운전 가능값을 보증하지 않습니다. 부하 관성, 토크, 저크, 기구 강성 및 모션 모듈의 설정 범위를 별도로 확인하세요.<br>
-  • degree 선택 시 1회전당 이동량은 출력축/기구부의 각도 이동량으로 해석합니다.
- </div>
-</section>
 </div>
 <div class="footer">Servo Motion Calculator · GitHub Pages 정적 웹사이트 · 모든 계산은 브라우저 내부에서 수행</div>
 </main>
+
 <script>
 const $ = id => document.getElementById(id);
-const distanceUnits = {um:"µm",mm:"mm",nm:"nm",m:"m",degree:"degree"};
-// 각 속도지령 단위가 '위치지령 단위 U'를 초당 몇 배로 표시하는지 정의
-// U/s = 초당 1배, U/min = 초당 값의 1/60, U/ms = 초당 값의 1000배 등
-const velocityUnits = {
- min:{label:"U/min", perSecond:1/60},
- s:{label:"U/s", perSecond:1},
- ms:{label:"U/ms", perSecond:1000},
- us:{label:"U/us", perSecond:1e6},
- ns:{label:"U/ns", perSecond:1e9}
+
+// 길이 단위 (m 기준 배율) — degree는 길이 차원과 분리
+const lengthToMeter = {
+ nm: 1e-9,
+ um: 1e-6,
+ mm: 1e-3,
+ m: 1
 };
+const distanceUnits = {
+ nm: "nm",
+ um: "µm",
+ mm: "mm",
+ m: "m",
+ degree: "degree"
+};
+
+// 시간 단위 (초 s 기준 배율)
+const timeToSecond = {
+ ns: 1e-9,
+ us: 1e-6,
+ ms: 1e-3,
+ s: 1,
+ min: 60
+};
+
+// 속도지령 시간 단위 (U/시간단위 -> 1 U/s 기준 배율)
+// 예: 1 U/s = 1 U/s, 1 U/min = (1/60) U/s, 1 U/ms = 1000 U/s
+const velocityTimeUnits = {
+ min: { label: "U/min", toPerSecond: 1 / 60 },
+ s:   { label: "U/s",   toPerSecond: 1 },
+ ms:  { label: "U/ms",  toPerSecond: 1000 },
+ us:  { label: "U/µs",  toPerSecond: 1e6 },
+ ns:  { label: "U/ns",  toPerSecond: 1e9 }
+};
+
 function fmt(value){
  if(!Number.isFinite(value)) return "—";
- return new Intl.NumberFormat("ko-KR",{maximumSignificantDigits:8}).format(value);
+ return new Intl.NumberFormat("ko-KR", { maximumSignificantDigits: 9 }).format(value);
 }
-function update(){
- const posKey=$("positionUnit").value;
- const posLabel=distanceUnits[posKey];
- const travel=Number($("travel").value);
- const rated=Number($("ratedRpm").value);
- const max=Number($("maxRpm").value);
- const accSeconds=Number($("accTime").value)/1000;
- const decSeconds=Number($("decTime").value)/1000;
- const velKey=$("velocityUnit").value;
- const vel=velocityUnits[velKey];
- const speedLabel=vel.label.replace("U",posLabel);
- const accelerationLabel=posLabel+"/s²";
 
- $("travelUnit").textContent=posLabel+"/rev";
- $("speedUnitA").textContent=speedLabel;
- $("speedUnitB").textContent=speedLabel;
- $("accUnitA").textContent=accelerationLabel;
- $("accUnitB").textContent=accelerationLabel;
- $("unitSummary").textContent=`위치지령 단위: ${posLabel} · 속도지령 단위: ${speedLabel} · 가속도/감속도 단위: ${accelerationLabel}`;
+function updateMotionCalc(){
+ const posKey = $("positionUnit").value;
+ const posLabel = distanceUnits[posKey];
+ const travel = Number($("travel").value);
+ const rated = Number($("ratedRpm").value);
+ const max = Number($("maxRpm").value);
 
- const errors=[];
- if(!(travel>0)) errors.push("모터 1회전당 이동량은 0보다 큰 값이어야 합니다.");
- if(!(rated>0) || !(max>0)) errors.push("정격 RPM과 최고 RPM은 0보다 큰 값이어야 합니다.");
- if(max<rated) errors.push("최고 속도 RPM은 정격 속도 RPM 이상이어야 합니다.");
- if(!(accSeconds>0) || !(decSeconds>0)) errors.push("가속 시간과 감속 시간은 0보다 큰 값이어야 합니다.");
- $("error").textContent=errors.join(" ");
- const outputIds=["ratedSpeed","maxSpeed","ratedAcc","maxAcc","rRpm","mRpm","rVel","mVel","rAcc","mAcc","rDec","mDec"];
- if(errors.length){outputIds.forEach(id=>$(id).textContent="—");return;}
+ const accUnitKey = $("accTimeUnit").value;
+ const decUnitKey = $("decTimeUnit").value;
+ const accSeconds = Number($("accTime").value) * timeToSecond[accUnitKey];
+ const decSeconds = Number($("decTime").value) * timeToSecond[decUnitKey];
+
+ const velKey = $("velocityUnit").value;
+ const velSpec = velocityTimeUnits[velKey];
+ const speedLabel = velSpec.label.replace("U", posLabel);
+ const accelerationLabel = posLabel + "/s²";
+
+ $("travelUnit").textContent = posLabel + "/rev";
+ $("speedUnitA").textContent = speedLabel;
+ $("speedUnitB").textContent = speedLabel;
+ $("accUnitA").textContent = accelerationLabel;
+ $("accUnitB").textContent = accelerationLabel;
+ $("unitSummary").textContent =
+  `위치지령 단위: ${posLabel} · 속도지령 단위: ${speedLabel} · 가속도/감속도 단위: ${accelerationLabel} (가속 ${accUnitKey}, 감속 ${decUnitKey})`;
+
+ const errors = [];
+ if(!(travel > 0)) errors.push("모터 1회전당 이동량은 0보다 큰 값이어야 합니다.");
+ if(!(rated > 0) || !(max > 0)) errors.push("정격 RPM과 최고 RPM은 0보다 큰 값이어야 합니다.");
+ if(max < rated) errors.push("최고 속도 RPM은 정격 속도 RPM 이상이어야 합니다.");
+ if(!(accSeconds > 0) || !(decSeconds > 0)) errors.push("가속 시간과 감속 시간은 0보다 큰 값이어야 합니다.");
+
+ $("error").textContent = errors.join(" ");
+ const outputIds = ["ratedSpeed","maxSpeed","ratedAcc","maxAcc","rRpm","mRpm","rVel","mVel","rAcc","mAcc","rDec","mDec"];
+ if(errors.length){
+  outputIds.forEach(id => $(id).textContent = "—");
+  return;
+ }
 
  function calculate(rpm){
-  const positionUnitPerSecond=travel*rpm/60;
-  const velocityCommand=positionUnitPerSecond/vel.perSecond;
+  const posPerSecond = (travel * rpm) / 60;
+  const velCommand = posPerSecond / velSpec.toPerSecond;
   return {
-   velocity:velocityCommand,
-   acceleration:positionUnitPerSecond/accSeconds,
-   deceleration:positionUnitPerSecond/decSeconds
+   velocity: velCommand,
+   acceleration: posPerSecond / accSeconds,
+   deceleration: posPerSecond / decSeconds
   };
  }
- const R=calculate(rated), M=calculate(max);
- $("ratedSpeed").textContent=fmt(R.velocity);
- $("maxSpeed").textContent=fmt(M.velocity);
- $("ratedAcc").textContent=fmt(R.acceleration);
- $("maxAcc").textContent=fmt(M.acceleration);
- $("rRpm").textContent=fmt(rated);
- $("mRpm").textContent=fmt(max);
- $("rVel").textContent=fmt(R.velocity);
- $("mVel").textContent=fmt(M.velocity);
- $("rAcc").textContent=fmt(R.acceleration);
- $("mAcc").textContent=fmt(M.acceleration);
- $("rDec").textContent=fmt(R.deceleration);
- $("mDec").textContent=fmt(M.deceleration);
+
+ const R = calculate(rated);
+ const M = calculate(max);
+
+ $("ratedSpeed").textContent = fmt(R.velocity);
+ $("maxSpeed").textContent = fmt(M.velocity);
+ $("ratedAcc").textContent = fmt(R.acceleration);
+ $("maxAcc").textContent = fmt(M.acceleration);
+
+ $("rRpm").textContent = fmt(rated);
+ $("mRpm").textContent = fmt(max);
+ $("rVel").textContent = fmt(R.velocity);
+ $("mVel").textContent = fmt(M.velocity);
+ $("rAcc").textContent = fmt(R.acceleration);
+ $("mAcc").textContent = fmt(M.acceleration);
+ $("rDec").textContent = fmt(R.deceleration);
+ $("mDec").textContent = fmt(M.deceleration);
 }
-["positionUnit","travel","ratedRpm","maxRpm","velocityUnit","accTime","decTime"].forEach(id=>{
- $(id).addEventListener("input",update);
- $(id).addEventListener("change",update);
+
+function updateConverters(){
+ // 1. 위치 변환기 (nm / µm / mm / m)
+ const posVal = Number($("posConvVal").value);
+ const posUnit = $("posConvUnit").value;
+ if(!Number.isFinite(posVal)){
+  $("outNm").textContent = $("outUm").textContent = $("outMm").textContent = $("outM").textContent = "—";
+ } else {
+  const meters = posVal * lengthToMeter[posUnit];
+  $("outNm").textContent = fmt(meters / lengthToMeter.nm) + " nm";
+  $("outUm").textContent = fmt(meters / lengthToMeter.um) + " µm";
+  $("outMm").textContent = fmt(meters / lengthToMeter.mm) + " mm";
+  $("outM").textContent  = fmt(meters / lengthToMeter.m)  + " m";
+ }
+
+ // 2. 속도 변환기 (위치 단위 + 시간 단위 독립 선택)
+ const velVal = Number($("velConvVal").value);
+ const fromPos = $("velFromPos").value;
+ const fromTime = $("velFromTime").value;
+ const toPos = $("velToPos").value;
+ const toTime = $("velToTime").value;
+
+ const fromPosLabel = distanceUnits[fromPos];
+ const toPosLabel = distanceUnits[toPos];
+ $("velConvTitle").textContent = `${fmt(velVal)} ${fromPosLabel}/${fromTime} → ${toPosLabel}/${toTime} 변환 결과`;
+
+ if(!Number.isFinite(velVal)){
+  $("velConvResult").textContent = "—";
+  $("velConvSub").textContent = "기준 m/s 환산: —";
+ } else {
+  // v [m/s] = velVal * (lengthToMeter[fromPos] / timeToSecond[fromTime])
+  const mPerSec = velVal * (lengthToMeter[fromPos] / timeToSecond[fromTime]);
+  // v_target [toPos/toTime] = mPerSec * (timeToSecond[toTime] / lengthToMeter[toPos])
+  const convertedVel = mPerSec * (timeToSecond[toTime] / lengthToMeter[toPos]);
+  $("velConvResult").textContent = `${fmt(convertedVel)} ${toPosLabel}/${toTime}`;
+  $("velConvSub").textContent = `기준 SI 환산: ${fmt(mPerSec)} m/s`;
+ }
+
+ // 3. 시간 단위 변환기 (ns / µs / ms / s / min)
+ const timeVal = Number($("timeConvVal").value);
+ const timeUnit = $("timeConvUnit").value;
+ if(!Number.isFinite(timeVal)){
+  $("outNs").textContent = $("outUs").textContent = $("outMs").textContent = $("outSMin").textContent = "—";
+ } else {
+  const seconds = timeVal * timeToSecond[timeUnit];
+  $("outNs").textContent   = fmt(seconds / timeToSecond.ns) + " ns";
+  $("outUs").textContent   = fmt(seconds / timeToSecond.us) + " µs";
+  $("outMs").textContent   = fmt(seconds / timeToSecond.ms) + " ms";
+  $("outSMin").textContent = `${fmt(seconds)} s · ${fmt(seconds / timeToSecond.min)} min`;
+ }
+}
+
+function updateAll(){
+ updateMotionCalc();
+ updateConverters();
+}
+
+[
+ "positionUnit","travel","ratedRpm","maxRpm","velocityUnit",
+ "accTime","accTimeUnit","decTime","decTimeUnit",
+ "posConvVal","posConvUnit",
+ "velConvVal","velFromPos","velFromTime","velToPos","velToTime",
+ "timeConvVal","timeConvUnit"
+].forEach(id => {
+ $(id).addEventListener("input", updateAll);
+ $(id).addEventListener("change", updateAll);
 });
-$("calcBtn").addEventListener("click",update);
-update();
+
+$("calcBtn").addEventListener("click", updateAll);
+updateAll();
 </script>
 </body>
 </html>
